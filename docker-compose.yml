@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gigguard-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=GIGGUARD
+      - APP_ENV=production
+      - DEBUG=false
+      - DATABASE_URL=postgresql+asyncpg://gigguard:gigguard_secret@postgres:5432/gigguard_db
+      - REDIS_URL=redis://redis:6379/0
+      - DETECTIF_API_KEY=${DETECTIF_API_KEY:-mock_key_for_dev}
+      - DETECTIF_BASE_URL=https://platform.detectif.ai
+      - USE_MOCK_DETECTIFAI=false
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-gigguard_super_secure_production_jwt_secret_key_change_me_2026}
+      - JWT_ALGORITHM=HS256
+      - JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - gigguard-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: gigguard-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=gigguard
+      - POSTGRES_PASSWORD=gigguard_secret
+      - POSTGRES_DB=gigguard_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gigguard -d gigguard_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gigguard-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: gigguard-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - gigguard-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  gigguard-net:
+    driver: bridge

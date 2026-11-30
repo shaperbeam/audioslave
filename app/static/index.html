@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIGGUARD 2.0 — Live Voice Biometrics & Fraud Prevention Platform</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+    }
+    .glass-card-accent {
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.06);
+    }
+    .pulse-glow-success {
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+    }
+    .pulse-glow-danger {
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white bg-slate-50">
+
+  <!-- TOP HEADER -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center shadow-md shadow-blue-500/20">
+          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold tracking-tight text-slate-900">GIGGUARD <span class="text-blue-600">2.0</span></span>
+            <span class="text-xs bg-blue-50 text-blue-700 font-mono px-2 py-0.5 rounded-full border border-blue-200 font-semibold">v2.0.0</span>
+          </div>
+          <p class="text-xs text-slate-500">Continuous Voice Biometrics & Deepfake Prevention Platform</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <div id="connectionBadge" class="flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Live API Connected</span>
+        </div>
+        <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex items-center space-x-1.5 shadow-2xs">
+          <i data-lucide="file-code" class="w-3.5 h-3.5 text-slate-600"></i>
+          <span>Swagger Docs</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- NAVIGATION TABS -->
+    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="flex space-x-2 bg-slate-200/70 p-1 rounded-xl border border-slate-200">
+        <button id="navTabEnroll" class="px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 bg-blue-600 text-white shadow-sm transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>1. Onboard & Enroll Your Voice</span>
+        </button>
+        <button id="navTabVerify" class="px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>2. Live Checkpoint Verification</span>
+        </button>
+      </div>
+
+      <div class="flex items-center space-x-2 text-xs">
+        <span class="text-slate-500 font-medium">Active Tenant:</span>
+        <span class="font-mono bg-white text-blue-700 px-2.5 py-1 rounded-lg border border-slate-200 font-bold shadow-2xs" id="topTenantName">Swiggy Fleet Admin</span>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 1: ONBOARD & ENROLL YOUR VOICE (NO FILE UPLOAD NEEDED)          -->
+    <!-- ==================================================================== -->
+    <div id="viewEnroll" class="space-y-6">
+
+      <div class="p-6 rounded-2xl glass-card relative overflow-hidden bg-gradient-to-r from-blue-50/60 via-indigo-50/30 to-white">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-3xl">
+          <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+            Register a Worker & Enroll Your Real Voiceprint
+          </h2>
+          <p class="text-slate-600 text-sm mt-1 leading-relaxed">
+            Register your delivery profile and record your live voice via your microphone. Your recording is sent directly to <strong class="text-slate-900 font-semibold">DetectifAI Eidos</strong> to create your authentic biometric voiceprint. In compliance with the India DPDP Act 2023, your biometric consent is recorded and raw audio is discarded after enrollment.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- WORKER REGISTRATION FORM -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="id-card" class="w-4 h-4 text-blue-600"></i>
+              Step 1: Partner Details
+            </h3>
+            <button id="btnNewPartner" type="button" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center space-x-1 px-2.5 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition shadow-2xs">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>➕ New Partner</span>
+            </button>
+          </div>
+
+          <div class="space-y-3.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Full Name</label>
+              <input type="text" id="regName" value="parmesh" placeholder="e.g. Parmesh Kumar" class="w-full bg-slate-50/60 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">External Partner ID</label>
+              <input type="text" id="regExternalId" value="SWI_BLR_002" placeholder="e.g. SWI_BLR_002" class="w-full bg-slate-50/60 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Phone Number</label>
+              <input type="text" id="regPhone" value="+919876543219" placeholder="+919876543219" class="w-full bg-slate-50/60 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Platform Fleet</label>
+              <select id="regPlatform" class="w-full bg-slate-50/60 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                <option value="Swiggy">Swiggy Delivery Fleet</option>
+                <option value="Zomato Express" selected>Zomato Express</option>
+                <option value="Zepto Quick Commerce">Zepto Quick Commerce</option>
+                <option value="Urban Company">Urban Company Home Services</option>
+              </select>
+            </div>
+
+            <!-- DPDP CONSENT -->
+            <div class="pt-2">
+              <label class="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100/60 cursor-pointer transition">
+                <input type="checkbox" id="regConsent" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                <span class="text-slate-600 text-xs leading-relaxed">
+                  <strong class="text-slate-800 font-bold">DPDP Act 2023 Consent:</strong> I explicitly consent to processing my voice biometrics for continuous identity verification during active delivery shifts.
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE VOICE RECORDING FOR ENROLLMENT -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="mic" class="w-4 h-4 text-emerald-600"></i>
+                Step 2: Record Your Real Voice
+              </h3>
+              <span class="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Min 15.0 Seconds (Eidos Requirement)</span>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-3">
+              Press record, read the personalized passage aloud naturally into your microphone for at least 15 seconds, then click stop:
+            </p>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 relative">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-600" id="passageTitle">Passage 1 of 5 (Simple Daily Introduction):</span>
+                </div>
+                <button id="btnNextPassage" type="button" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center space-x-1 px-2.5 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition shadow-2xs">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>🎲 Different Passage</span>
+                </button>
+              </div>
+
+              <div class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed italic bg-white p-3.5 rounded-lg border border-slate-200 shadow-2xs" id="enrollSamplePrompt">
+                "Hello, my name is Parmesh and my delivery partner ID is SWI_BLR_002. I am working with Zomato Express today. I deliver food and grocery orders safely and on time. This is my genuine human voice speaking aloud, and I am ready to start my shift now."
+              </div>
+            </div>
+          </div>
+
+          <!-- MIC CONTROL BUTTON & RECORDER -->
+          <div class="p-5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+              <button id="btnEnrollRecord" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 flex-shrink-0">
+                <i data-lucide="mic" class="w-7 h-7" id="enrollRecIcon"></i>
+              </button>
+              <div>
+                <div class="text-sm font-bold font-mono text-slate-800" id="enrollRecTimer">00:00 (Click to Record)</div>
+                <div class="text-xs text-slate-500" id="enrollRecStatus">Microphone ready. Speaks min 15s.</div>
+              </div>
+            </div>
+
+            <!-- AUDIO PLAYER PREVIEW -->
+            <div id="enrollAudioPreviewContainer" class="hidden w-full sm:w-auto flex-1 max-w-xs">
+              <audio id="enrollAudioPlayer" controls class="w-full h-9"></audio>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTON -->
+          <button id="btnSubmitEnrollment" disabled class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition flex items-center justify-center space-x-2 shadow-sm">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Register Partner & Save Voiceprint (Eidos)</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- RECENTLY REGISTERED WORKERS LIST -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+            Registered Delivery Partners in Fleet
+          </h3>
+          <button id="btnClearAllWorkers" class="text-xs text-rose-600 hover:text-rose-700 font-semibold transition flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear All Workers</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-slate-600 bg-slate-100 uppercase font-mono border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Name</th>
+                <th class="py-2.5 px-3">Worker ID</th>
+                <th class="py-2.5 px-3">Platform</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Voiceprint</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registeredWorkersTableBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="py-4 text-center text-slate-500 italic">No workers enrolled yet. Fill the form above and record your voice to register!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 2: LIVE CHECKPOINT VERIFICATION (TEST REAL VOICE)               -->
+    <!-- ==================================================================== -->
+    <div id="viewVerify" class="hidden space-y-6">
+
+      <div class="p-6 rounded-2xl glass-card relative overflow-hidden bg-gradient-to-r from-indigo-50/60 via-blue-50/30 to-white">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-3xl">
+          <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i>
+            Live Shift Checkpoint Verification
+          </h2>
+          <p class="text-slate-600 text-sm mt-1 leading-relaxed">
+            Simulate a stationary pickup checkpoint (e.g. at dark store or restaurant). The delivery partner receives a dynamic challenge phrase. Speak the phrase into your mic to verify speaker identity (Eidos), detect synthetic AI voices (Aletheia), and compute real-time risk scores.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- 1. WORKER SELECTOR -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
+              1. Enrolled Partner
+            </h3>
+            <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono font-semibold" id="activeWorkerTag">Active</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Select Worker to Verify:</label>
+              <select id="verifyWorkerSelect" class="w-full bg-slate-50/60 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                <option value="" disabled selected>Select an enrolled worker...</option>
+              </select>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Enrolled Name:</span>
+                <span class="font-bold text-slate-900" id="vInfoName">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Worker ID:</span>
+                <span class="font-mono text-slate-700 font-semibold" id="vInfoExtId">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Enrolled Voiceprint:</span>
+                <span class="text-emerald-700 font-mono font-semibold" id="vInfoSpeaker">Eidos Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. DYNAMIC CHALLENGE -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+              2. Dynamic Challenge
+            </h3>
+            <span class="text-xs font-mono text-slate-500" id="vChallengeTimer">TTL: 120s</span>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            Single-use dynamic challenge phrase generated on the server to prevent pre-recorded replay attacks:
+          </p>
+
+          <div class="p-4 bg-indigo-50/70 rounded-xl border border-indigo-200 text-center relative overflow-hidden">
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-indigo-600 mb-1">Dynamic Challenge Phrase (Say aloud):</div>
+            <div id="vChallengePhraseDisplay" class="text-xl md:text-2xl font-bold font-mono text-indigo-950 py-1">
+              "swift falcon flying near silver mountain twenty"
+            </div>
+            <div class="text-[10px] font-mono text-indigo-500 mt-1 truncate" id="vSessionTokenDisplay">
+              Token: sess_ready
+            </div>
+            <div id="vLiveSpokenDisplay" class="hidden text-xs font-mono text-emerald-800 bg-emerald-100/80 p-2 rounded-lg border border-emerald-300 mt-2 text-center animate-pulse"></div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button id="btnVNewChallenge" class="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5 shadow-sm">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Generate New Phrase</span>
+            </button>
+            <button id="btnVSpeakPhrase" title="Listen (TTS)" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition border border-slate-300 shadow-2xs">
+              <i data-lucide="volume-2" class="w-4 h-4 text-slate-600"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. LIVE RECORDING FOR CHALLENGE -->
+        <div class="glass-card rounded-2xl p-5 space-y-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="mic" class="w-4 h-4 text-emerald-600"></i>
+                3. Record Speaking Phrase
+              </h3>
+              <span class="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Min 2.5s Speech (Eidos)</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Speak the phrase clearly and steadily (or repeat it twice: e.g. <span class="font-semibold text-slate-700">"brave mountain twenty... brave mountain twenty"</span>) so DetectifAI receives at least 2.0s of detected speech.
+            </p>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+              <button id="btnVerifyRecord" class="w-12 h-12 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 flex-shrink-0">
+                <i data-lucide="mic" class="w-5 h-5" id="vRecIcon"></i>
+              </button>
+              <div>
+                <div class="text-xs font-bold font-mono text-slate-800" id="vRecTimer">00:00 (Click to Record)</div>
+                <div class="text-[10px] text-slate-500" id="vRecStatus">Speak phrase steadily (min 3s)</div>
+              </div>
+            </div>
+            <audio id="vAudioPlayer" controls class="h-8 max-w-[140px]"></audio>
+          </div>
+
+          <button id="btnRunVerification" disabled class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition flex items-center justify-center space-x-2 shadow-sm">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            <span>Run Dual-Engine Verification</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- PROGRESS BANNER -->
+      <div id="vLoadingBanner" class="hidden p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center space-x-3 text-blue-900 shadow-sm">
+        <div class="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <div>
+          <div class="text-sm font-bold text-blue-900">Evaluating Voice Biometrics in Real Time...</div>
+          <div class="text-xs text-blue-700">Transcribing phrase with Whisper, querying DetectifAI Eidos & Aletheia, running risk engine...</div>
+        </div>
+      </div>
+
+      <!-- LIVE RESULTS VISUALIZER -->
+      <div id="vResultsContainer" class="hidden space-y-6">
+
+        <!-- TOP SUMMARY CARD -->
+        <div id="vTopVerdictCard" class="p-6 rounded-2xl glass-card border transition-all duration-300">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+              <div id="vVerdictIconContainer" class="w-16 h-16 rounded-2xl flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-9 h-9" id="vVerdictIcon"></i>
+              </div>
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">Checkpoint Verdict</div>
+                <h3 class="text-3xl font-extrabold tracking-tight text-slate-900" id="vVerdictTitle">PASSED</h3>
+                <p class="text-sm text-slate-600 mt-0.5" id="vVerdictDesc">Worker identity verified successfully against enrolled voiceprint.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+              <div class="text-center px-4 py-2 bg-white rounded-xl border border-slate-200 shadow-2xs">
+                <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Risk Score</div>
+                <div class="text-2xl font-bold font-mono text-slate-900" id="vRiskScore">5<span class="text-xs text-slate-400">/100</span></div>
+              </div>
+              <div class="text-center px-5 py-2 rounded-xl border shadow-2xs" id="vActionContainer">
+                <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Calibrated Action</div>
+                <div class="text-lg font-extrabold uppercase font-mono" id="vActionText">ALLOW</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 ENGINE METRICS GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <!-- STT -->
+          <div class="glass-card rounded-xl p-4 space-y-2 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 text-blue-600"></i>
+                STT Phrase Match
+              </span>
+              <span id="vBadgeStt" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold">MATCH</span>
+            </div>
+            <div class="text-xs space-y-1">
+              <div class="text-slate-500">Transcribed:</div>
+              <div class="font-mono font-semibold text-slate-900 truncate" id="vTranscribed">"blue elephant seven"</div>
+              <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+                <span>Confidence:</span>
+                <span class="font-mono font-bold text-slate-800" id="vConfidence">98%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- EIDOS -->
+          <div class="glass-card rounded-xl p-4 space-y-2 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Eidos Speaker Match
+              </span>
+              <span id="vBadgeEidos" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold">MATCH</span>
+            </div>
+            <div class="text-xs space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>Voice Similarity:</span>
+                <span class="font-mono font-bold text-slate-900" id="vEidosScore">0.94</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div id="vEidosProgress" class="h-full bg-emerald-500 rounded-full" style="width: 94%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                <span>Strict Threshold:</span>
+                <span class="font-bold text-slate-700">≥ 0.68</span>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 pt-0.5 truncate">
+                <span>Speaker ID:</span>
+                <span class="font-mono text-slate-700 truncate" id="vSpeakerId">spk_user</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALETHEIA -->
+          <div class="glass-card rounded-xl p-4 space-y-2 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="bot" class="w-3.5 h-3.5 text-purple-600"></i>
+                Aletheia Deepfake
+              </span>
+              <span id="vBadgeAletheia" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold">HUMAN</span>
+            </div>
+            <div class="text-xs space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>Synthetic Score:</span>
+                <span class="font-mono font-bold text-slate-900" id="vSyntheticScore">0.02</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div id="vAletheiaProgress" class="h-full bg-purple-500 rounded-full" style="width: 2%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+                <span>Voice Authenticity:</span>
+                <span class="font-mono font-bold text-emerald-600" id="vVoiceAuth">Genuine Human</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPLAY -->
+          <div class="glass-card rounded-xl p-4 space-y-2 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 text-amber-600"></i>
+                Anti-Replay
+              </span>
+              <span id="vBadgeReplay" class="text-[10px] font-mono px-2 py-0.5 rounded font-bold">UNIQUE</span>
+            </div>
+            <div class="text-xs space-y-1">
+              <div class="text-slate-500">SHA-256 Fingerprint:</div>
+              <div class="font-mono text-[10px] text-slate-700 truncate" id="vHash">e3b0c44...</div>
+              <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+                <span>Duration:</span>
+                <span class="font-mono font-bold text-slate-800" id="vDuration">5.2s</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TRIGGERED FRAUD RULES -->
+        <div class="glass-card rounded-xl p-4 border border-slate-200 space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-orange-500"></i>
+            Triggered Fraud Intelligence Rules
+          </h4>
+          <div id="vTriggeredRules" class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-500 italic">No fraud rules triggered. Clean shift verification.</span>
+          </div>
+        </div>
+
+        <!-- RAW JSON -->
+        <details class="glass-card rounded-xl p-3 border border-slate-200 text-xs text-slate-600 cursor-pointer">
+          <summary class="font-semibold text-slate-700 hover:text-slate-900 select-none">Inspect Full Raw JSON Pipeline Response</summary>
+          <pre id="vRawJson" class="mt-3 p-3 bg-slate-900 rounded-lg text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-96"></pre>
+        </details>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- JAVASCRIPT APPLICATION -->
+  <script>
+    // State
+    let authToken = null;
+    let enrolledWavBlob = null;
+    let verifyWavBlob = null;
+    let currentWorkerId = null;
+    let currentSessionToken = null;
+    let currentChallengePhrase = "blue elephant seven";
+
+    // Dynamic Personalized Reading Passages for Enrollment (Simple, Natural & Friendly)
+    const PASSAGE_TEMPLATES = [
+      {
+        title: "Passage 1 of 5 (Simple Daily Introduction)",
+        generate: (name, id, platform) => 
+          `"Hello, my name is ${name} and my delivery partner ID is ${id}. I am working with ${platform} today. I deliver food and grocery orders safely and on time. This is my genuine human voice speaking aloud, and I am ready to start my shift now."`
+      },
+      {
+        title: "Passage 2 of 5 (Simple Work Routine)",
+        generate: (name, id, platform) => 
+          `"My name is ${name} and my ID is ${id}. I deliver customer orders for ${platform}. Every day I pick up packages from stores and bring them to customer doorsteps. I confirm this is my real voice for my shift verification."`
+      },
+      {
+        title: "Passage 3 of 5 (Simple Safety & Care)",
+        generate: (name, id, platform) => 
+          `"Hi, this is ${name} with partner ID ${id} on ${platform}. I drive safely, wear my helmet, and handle every customer delivery with care. I am speaking clearly into my microphone to register my real voice for daily shift logins."`
+      },
+      {
+        title: "Passage 4 of 5 (Simple Hinglish Statement)",
+        generate: (name, id, platform) => 
+          `"Namaste, mera naam ${name} hai aur mera delivery ID ${id} hai. Main ${platform} ke saath kaam karta hoon aur customer orders deliver karta hoon. Yeh meri asli aawaz hai aur main aaj shift start karne ke liye ready hoon."`
+      },
+      {
+        title: "Passage 5 of 5 (Quick Delivery Confirmation)",
+        generate: (name, id, platform) => 
+          `"I am ${name}, delivery partner ${id} at ${platform}. I make sure quick delivery items reach customers fresh and fast. I am reading this sentence in my normal speaking tone to confirm my identity for today's shift."`
+      }
+    ];
+
+    let currentPassageIndex = 0;
+
+    function updateEnrollmentPrompt() {
+      const name = document.getElementById('regName').value.trim() || 'Parmesh';
+      const extId = document.getElementById('regExternalId').value.trim() || 'SWI_BLR_002';
+      const platform = document.getElementById('regPlatform').value || 'Zomato Express';
+      
+      const template = PASSAGE_TEMPLATES[currentPassageIndex % PASSAGE_TEMPLATES.length];
+      const titleEl = document.getElementById('passageTitle');
+      const promptEl = document.getElementById('enrollSamplePrompt');
+      if (titleEl) titleEl.innerText = template.title + ":";
+      if (promptEl) promptEl.innerText = template.generate(name, extId, platform);
+    }
+
+    // Recorders
+    let isEnrollRecording = false;
+    let isVerifyRecording = false;
+    let enrollTimerInterval = null;
+    let verifyTimerInterval = null;
+    let enrollSeconds = 0;
+    let verifySeconds = 0;
+
+    lucide.createIcons();
+
+    // 1. Authenticate with pre-seeded Admin
+    async function loginAsAdmin() {
+      try {
+        const res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            email: 'admin@swiggy.com',
+            password: 'Swiggy123!'
+          })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          authToken = json.data.access_token;
+          console.log("Logged in. Token acquired.");
+          loadWorkers();
+        } else {
+          console.error("Login failed:", await res.text());
+        }
+      } catch (err) {
+        console.error("Error logging in:", err);
+      }
+    }
+
+    // 2. Tab Navigation
+    const navTabEnroll = document.getElementById('navTabEnroll');
+    const navTabVerify = document.getElementById('navTabVerify');
+    const viewEnroll = document.getElementById('viewEnroll');
+    const viewVerify = document.getElementById('viewVerify');
+
+    navTabEnroll.addEventListener('click', () => {
+      navTabEnroll.className = "px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 bg-blue-600 text-white shadow-sm transition";
+      navTabVerify.className = "px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition";
+      viewEnroll.classList.remove('hidden');
+      viewVerify.classList.add('hidden');
+    });
+
+    navTabVerify.addEventListener('click', () => {
+      navTabVerify.className = "px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 bg-blue-600 text-white shadow-sm transition";
+      navTabEnroll.className = "px-5 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition";
+      viewVerify.classList.remove('hidden');
+      viewEnroll.classList.add('hidden');
+      loadWorkers();
+    });
+
+    // 3. Audio Recording Engine (16,000Hz PCM WAV Encoder)
+    let audioContext = null;
+    let audioInput = null;
+    let recProcessor = null;
+    let recBuffers = [];
+    let recLength = 0;
+
+    async function startAudioCapture() {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      audioInput = audioContext.createMediaStreamSource(stream);
+      recBuffers = [];
+      recLength = 0;
+
+      recProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+      recProcessor.onaudioprocess = (e) => {
+        const channel = e.inputBuffer.getChannelData(0);
+        recBuffers.push(new Float32Array(channel));
+        recLength += channel.length;
+      };
+
+      audioInput.connect(recProcessor);
+      recProcessor.connect(audioContext.destination);
+    }
+
+    function stopAudioCapture() {
+      if (recProcessor) recProcessor.disconnect();
+      if (audioInput) audioInput.disconnect();
+
+      const merged = new Float32Array(recLength);
+      let offset = 0;
+      for (let i = 0; i < recBuffers.length; i++) {
+        merged.set(recBuffers[i], offset);
+        offset += recBuffers[i].length;
+      }
+      return encodeWAV(merged, 16000);
+    }
+
+    function encodeWAV(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true); // 16-bit
+      writeString(view, 36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let index = 44;
+      for (let i = 0; i < samples.length; i++) {
+        let s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(index, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        index += 2;
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    // 4. Enroll Recording Controls
+    const btnEnrollRecord = document.getElementById('btnEnrollRecord');
+    const enrollRecTimer = document.getElementById('enrollRecTimer');
+    const enrollRecStatus = document.getElementById('enrollRecStatus');
+    const btnSubmitEnrollment = document.getElementById('btnSubmitEnrollment');
+
+    btnEnrollRecord.addEventListener('click', async () => {
+      if (!isEnrollRecording) {
+        try {
+          await startAudioCapture();
+          isEnrollRecording = true;
+          enrollSeconds = 0;
+          btnEnrollRecord.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+          btnEnrollRecord.classList.add('bg-amber-500', 'hover:bg-amber-400', 'animate-pulse');
+          enrollRecTimer.innerText = "Recording... 00:00";
+          enrollRecStatus.innerText = "Speak prompt clearly aloud...";
+
+          enrollTimerInterval = setInterval(() => {
+            enrollSeconds++;
+            const s = String(enrollSeconds).padStart(2, '0');
+            enrollRecTimer.innerText = `Recording... 00:${s}`;
+            if (enrollSeconds < 15) {
+              enrollRecStatus.innerText = `Reading prompt... (${15 - enrollSeconds}s remaining to meet Eidos 15s requirement)`;
+              enrollRecTimer.className = "text-sm font-bold font-mono text-amber-600";
+            } else {
+              enrollRecStatus.innerText = "✓ 15s threshold reached! Click button to finish recording.";
+              enrollRecTimer.className = "text-sm font-bold font-mono text-emerald-600";
+            }
+          }, 1000);
+        } catch (err) {
+          alert("Microphone permission required: " + err.message);
+        }
+      } else {
+        if (enrollSeconds < 15) {
+          if (!confirm(`You recorded ${enrollSeconds} seconds. DetectifAI Eidos requires at least 15 seconds of voice audio for enrollment. Do you still want to stop?`)) {
+            return;
+          }
+        }
+        isEnrollRecording = false;
+        clearInterval(enrollTimerInterval);
+        btnEnrollRecord.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'animate-pulse');
+        btnEnrollRecord.classList.add('bg-rose-600', 'hover:bg-rose-500');
+
+        enrolledWavBlob = stopAudioCapture();
+        enrollRecTimer.innerText = `Recorded ${enrollSeconds}s of 16kHz WAV`;
+        enrollRecStatus.innerText = enrollSeconds >= 15 ? "✓ Voice recording captured! Ready to submit." : `Recorded ${enrollSeconds}s (Warning: < 15s)`;
+
+        const url = URL.createObjectURL(enrolledWavBlob);
+        const player = document.getElementById('enrollAudioPlayer');
+        player.src = url;
+        document.getElementById('enrollAudioPreviewContainer').classList.remove('hidden');
+
+        btnSubmitEnrollment.disabled = false;
+      }
+    });
+
+    // 5. Submit Registration + Voice Enrollment
+    btnSubmitEnrollment.addEventListener('click', async () => {
+      if (!enrolledWavBlob || !authToken) return;
+
+      const name = document.getElementById('regName').value.trim();
+      const extId = document.getElementById('regExternalId').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const platform = document.getElementById('regPlatform').value;
+      const consentChecked = document.getElementById('regConsent').checked;
+
+      if (!name || !extId) {
+        alert("Please enter partner name and ID.");
+        return;
+      }
+      if (!consentChecked) {
+        alert("DPDP Act biometric consent is required to enroll voice biometrics.");
+        return;
+      }
+
+      btnSubmitEnrollment.disabled = true;
+      btnSubmitEnrollment.innerHTML = '<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>Enrolling with DetectifAI Eidos...</span>';
+
+      try {
+        // Step A: Create Worker
+        const wRes = await fetch('/api/v1/workers', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            external_worker_id: extId,
+            phone_number: phone,
+            gig_platform: platform
+          })
+        });
+
+        if (!wRes.ok) {
+          const err = await wRes.json();
+          throw new Error(err.message || "Failed to create worker");
+        }
+        const workerData = (await wRes.json()).data;
+        const workerId = workerData.id;
+
+        // Step B: Record Consent
+        await fetch(`/api/v1/workers/${workerId}/consent`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            consent_type: "VOICE_BIOMETRICS",
+            is_granted: true,
+            consent_text: "Explicit consent for continuous voice biometric verification under DPDP Act 2023."
+          })
+        });
+
+        // Step C: Enroll Voice in Eidos
+        const formData = new FormData();
+        formData.append('file', enrolledWavBlob, 'enrollment_voice.wav');
+
+        const enrRes = await fetch(`/api/v1/workers/${workerId}/voice-enrollment`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: formData
+        });
+
+        if (!enrRes.ok) {
+          const err = await enrRes.json();
+          throw new Error(err.message || "Eidos voice enrollment failed");
+        }
+
+        const enrData = (await enrRes.json()).data;
+
+        // Step D: Start Shift
+        const sRes = await fetch('/api/v1/shifts', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ worker_id: workerId })
+        });
+        if (sRes.ok) {
+          const shiftId = (await sRes.json()).data.id;
+          await fetch(`/api/v1/shifts/${shiftId}/start`, {
+            method: 'POST',
+            headers: {'Authorization': `Bearer ${authToken}`}
+          });
+        }
+
+        alert(`Success! Partner '${name}' registered and enrolled into DetectifAI Eidos!\n\nSpeaker ID: ${enrData.provider_speaker_id}`);
+
+        btnSubmitEnrollment.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i><span>Enrolled Successfully!</span>';
+        
+        // Reset recording state
+        enrolledWavBlob = null;
+        document.getElementById('enrollAudioPreviewContainer').classList.add('hidden');
+        document.getElementById('enrollRecTimer').innerText = '00:00 (Click to Record)';
+        document.getElementById('enrollRecStatus').innerText = 'Microphone ready. Speaks min 15s.';
+        btnEnrollRecord.className = 'w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 flex-shrink-0';
+        btnSubmitEnrollment.disabled = true;
+
+        // Auto-increment Partner ID for the next registrant
+        const numMatch = extId.match(/(\d+)$/);
+        const nextNum = numMatch ? parseInt(numMatch[1], 10) + 1 : 2;
+        const prefix = extId.replace(/\d+$/, '') || 'SWI_BLR_';
+        document.getElementById('regExternalId').value = `${prefix}${String(nextNum).padStart(3, '0')}`;
+        document.getElementById('regName').value = '';
+        currentPassageIndex = (currentPassageIndex + 1) % PASSAGE_TEMPLATES.length;
+        updateEnrollmentPrompt();
+
+        await loadWorkers();
+
+        // Switch to Verification Tab with this worker active
+        setTimeout(() => {
+          navTabVerify.click();
+          const select = document.getElementById('verifyWorkerSelect');
+          select.value = workerId;
+          onVerifyWorkerSelected();
+        }, 1200);
+
+      } catch (err) {
+        alert("Enrollment failed: " + (err.detail || err.message || JSON.stringify(err)));
+        btnSubmitEnrollment.disabled = false;
+        btnSubmitEnrollment.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i><span>Register Partner & Save Voiceprint (Eidos)</span>';
+      }
+    });
+
+    // Event listeners for dynamic passage updates
+    document.getElementById('regName').addEventListener('input', updateEnrollmentPrompt);
+    document.getElementById('regExternalId').addEventListener('input', updateEnrollmentPrompt);
+    document.getElementById('regPlatform').addEventListener('change', updateEnrollmentPrompt);
+    
+    document.getElementById('btnNextPassage').addEventListener('click', () => {
+      currentPassageIndex = (currentPassageIndex + 1) % PASSAGE_TEMPLATES.length;
+      updateEnrollmentPrompt();
+    });
+
+    document.getElementById('btnNewPartner').addEventListener('click', () => {
+      const currentId = document.getElementById('regExternalId').value.trim();
+      const numMatch = currentId.match(/(\d+)$/);
+      let nextNum = 1;
+      if (numMatch) {
+        nextNum = parseInt(numMatch[1], 10) + 1;
+      }
+      const prefix = currentId.replace(/\d+$/, '') || 'SWI_BLR_';
+      const nextId = `${prefix}${String(nextNum).padStart(3, '0')}`;
+
+      document.getElementById('regName').value = '';
+      document.getElementById('regName').placeholder = 'Enter new partner name';
+      document.getElementById('regName').focus();
+      document.getElementById('regExternalId').value = nextId;
+
+      // Reset recording controls
+      enrolledWavBlob = null;
+      isEnrollRecording = false;
+      clearInterval(enrollTimerInterval);
+      document.getElementById('enrollAudioPreviewContainer').classList.add('hidden');
+      document.getElementById('enrollRecTimer').innerText = '00:00 (Click to Record)';
+      document.getElementById('enrollRecStatus').innerText = 'Microphone ready. Speaks min 15s.';
+      btnEnrollRecord.className = 'w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 flex-shrink-0';
+      btnSubmitEnrollment.disabled = true;
+      btnSubmitEnrollment.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4"></i><span>Register Partner & Save Voiceprint (Eidos)</span>';
+
+      currentPassageIndex = (currentPassageIndex + 1) % PASSAGE_TEMPLATES.length;
+      updateEnrollmentPrompt();
+      lucide.createIcons();
+    });
+
+    // 6. Load & Render Registered Workers
+    async function loadWorkers() {
+      if (!authToken) return;
+      try {
+        const res = await fetch('/api/v1/workers', {
+          headers: {'Authorization': `Bearer ${authToken}`}
+        });
+        if (!res.ok) return;
+
+        const json = await res.json();
+        // Support both paginated { data: { items: [...] } } and raw list { data: [...] }
+        const workers = (json.data && json.data.items) ? json.data.items : (Array.isArray(json.data) ? json.data : []);
+        const tbody = document.getElementById('registeredWorkersTableBody');
+        const vSelect = document.getElementById('verifyWorkerSelect');
+
+        tbody.innerHTML = '';
+        vSelect.innerHTML = '<option value="" disabled selected>Select an enrolled worker...</option>';
+
+        if (workers.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No workers enrolled yet. Fill the form above and record your voice to register!</td></tr>';
+          currentWorkerId = null;
+          document.getElementById('vInfoName').innerText = '—';
+          document.getElementById('vInfoExtId').innerText = '—';
+          document.getElementById('vInfoSpeaker').innerText = 'Not Enrolled';
+          return;
+        }
+
+        workers.forEach(w => {
+          // Table Row
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50/80 transition border-b border-slate-100";
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${w.name}</td>
+            <td class="py-2.5 px-3 font-mono text-slate-600 font-medium">${w.external_worker_id}</td>
+            <td class="py-2.5 px-3 text-blue-600 font-medium">${w.gig_platform}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">${w.account_status}</span></td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${w.enrollment_status === 'ENROLLED' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'}">${w.enrollment_status}</span></td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="deleteWorker('${w.id}')" class="text-rose-600 hover:text-rose-800 p-1 hover:bg-rose-50 rounded transition" title="Delete Worker">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          // Select Option
+          const opt = document.createElement('option');
+          opt.value = w.id;
+          opt.dataset.extId = w.external_worker_id;
+          opt.dataset.name = w.name;
+          opt.dataset.enrollment = w.enrollment_status;
+          opt.innerText = `${w.name} (${w.external_worker_id}) [${w.enrollment_status}]`;
+          vSelect.appendChild(opt);
+        });
+
+        lucide.createIcons();
+
+        // Select worker: prefer currentWorkerId if it exists in list, otherwise select the first worker
+        let targetIndex = 1;
+        if (currentWorkerId) {
+          const matchIndex = Array.from(vSelect.options).findIndex(opt => opt.value === currentWorkerId);
+          if (matchIndex > 0) targetIndex = matchIndex;
+        }
+        vSelect.selectedIndex = targetIndex;
+        onVerifyWorkerSelected();
+
+      } catch (e) {
+        console.error("loadWorkers error:", e);
+      }
+    }
+
+    // 7. Delete Single Worker
+    window.deleteWorker = async function(id) {
+      if (!confirm("Are you sure you want to delete this worker and their voiceprint?")) return;
+      try {
+        const res = await fetch(`/api/v1/workers/${id}`, {
+          method: 'DELETE',
+          headers: {'Authorization': `Bearer ${authToken}`}
+        });
+        if (res.ok) {
+          await loadWorkers();
+        } else {
+          alert("Delete failed: " + (await res.text()));
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    };
+
+    // 8. Clear All Workers
+    document.getElementById('btnClearAllWorkers').addEventListener('click', async () => {
+      if (!confirm("Delete all registered workers and start fresh?")) return;
+      const res = await fetch('/api/v1/workers', {
+        headers: {'Authorization': `Bearer ${authToken}`}
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const workers = (json.data && json.data.items) ? json.data.items : (Array.isArray(json.data) ? json.data : []);
+        for (const w of workers) {
+          await fetch(`/api/v1/workers/${w.id}`, {
+            method: 'DELETE',
+            headers: {'Authorization': `Bearer ${authToken}`}
+          });
+        }
+        await loadWorkers();
+        alert("All workers cleared!");
+      }
+    });
+
+    // 9. Worker Selection in Verification Tab
+    function onVerifyWorkerSelected() {
+      const select = document.getElementById('verifyWorkerSelect');
+      const opt = select.options[select.selectedIndex];
+      if (!opt || !opt.value) return;
+
+      currentWorkerId = opt.value;
+      document.getElementById('vInfoName').innerText = opt.dataset.name;
+      document.getElementById('vInfoExtId').innerText = opt.dataset.extId;
+      document.getElementById('vInfoSpeaker').innerText = opt.dataset.enrollment === "ENROLLED" ? "Eidos Enrolled" : "Not Enrolled";
+
+      requestVerificationChallenge();
+    }
+    document.getElementById('verifyWorkerSelect').addEventListener('change', onVerifyWorkerSelected);
+
+    // 10. Request Challenge
+    async function requestVerificationChallenge() {
+      if (!currentWorkerId || !authToken) return;
+      try {
+        const res = await fetch('/api/v1/verification/challenge', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ worker_id: currentWorkerId })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          currentSessionToken = json.data.session_token;
+          currentChallengePhrase = json.data.challenge_phrase;
+
+          document.getElementById('vChallengePhraseDisplay').innerText = `"${currentChallengePhrase}"`;
+          document.getElementById('vSessionTokenDisplay').innerText = `Token: ${currentSessionToken.substring(0, 24)}...`;
+          document.getElementById('vChallengeTimer').innerText = "TTL: 120s";
+          checkVerifyReady();
+        }
+      } catch (e) {
+        console.error("Challenge error:", e);
+      }
+    }
+    document.getElementById('btnVNewChallenge').addEventListener('click', requestVerificationChallenge);
+
+    document.getElementById('btnVSpeakPhrase').addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(currentChallengePhrase);
+        u.lang = 'en-IN';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      }
+    });
+
+    // 11. Record Challenge Audio
+    const btnVerifyRecord = document.getElementById('btnVerifyRecord');
+    const vRecTimer = document.getElementById('vRecTimer');
+    const vRecStatus = document.getElementById('vRecStatus');
+    const btnRunVerification = document.getElementById('btnRunVerification');
+
+    let verifySpeechRec = null;
+    let liveVerifyTranscript = "";
+
+    function startVerifySpeechRec() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const liveBox = document.getElementById('vLiveSpokenDisplay');
+      liveVerifyTranscript = "";
+      if (liveBox) {
+        liveBox.classList.add('hidden');
+        liveBox.classList.add('animate-pulse');
+        liveBox.innerText = "";
+      }
+      if (!SpeechRec) return;
+      try {
+        verifySpeechRec = new SpeechRec();
+        verifySpeechRec.continuous = true;
+        verifySpeechRec.interimResults = true;
+        verifySpeechRec.lang = 'en-IN';
+        verifySpeechRec.onresult = (event) => {
+          let str = "";
+          for (let i = 0; i < event.results.length; i++) {
+            str += event.results[i][0].transcript + " ";
+          }
+          liveVerifyTranscript = str.trim();
+          if (liveBox && liveVerifyTranscript) {
+            liveBox.innerText = `🎤 Live Spoken: "${liveVerifyTranscript}"`;
+            liveBox.classList.remove('hidden');
+          }
+        };
+        verifySpeechRec.onerror = (e) => console.log("Live STT notice:", e);
+        verifySpeechRec.start();
+      } catch (err) {
+        console.log("SpeechRec start notice:", err);
+      }
+    }
+
+    function stopVerifySpeechRec() {
+      if (verifySpeechRec) {
+        try {
+          verifySpeechRec.stop();
+        } catch(e) {}
+      }
+      const liveBox = document.getElementById('vLiveSpokenDisplay');
+      if (liveBox && liveVerifyTranscript) {
+        liveBox.innerText = `✓ Spoken Words: "${liveVerifyTranscript}"`;
+        liveBox.classList.remove('animate-pulse');
+      }
+    }
+
+    btnVerifyRecord.addEventListener('click', async () => {
+      if (!isVerifyRecording) {
+        try {
+          await startAudioCapture();
+          startVerifySpeechRec();
+          isVerifyRecording = true;
+          verifySeconds = 0;
+          btnVerifyRecord.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+          btnVerifyRecord.classList.add('bg-amber-500', 'hover:bg-amber-400', 'animate-pulse');
+          vRecTimer.innerText = "00:00 (Recording...)";
+          vRecStatus.innerText = "Speak phrase steadily... (min 3s required)";
+
+          verifyTimerInterval = setInterval(() => {
+            verifySeconds++;
+            const s = String(verifySeconds).padStart(2, '0');
+            vRecTimer.innerText = `00:${s}`;
+            if (verifySeconds < 3) {
+              vRecStatus.innerText = `Speaking phrase... (${3 - verifySeconds}s remaining for Eidos min 2s speech)`;
+              vRecTimer.className = "text-xs font-bold font-mono text-amber-600";
+            } else {
+              vRecStatus.innerText = "✓ Good duration (≥3s)! Click to finish.";
+              vRecTimer.className = "text-xs font-bold font-mono text-emerald-600";
+            }
+          }, 1000);
+        } catch (err) {
+          alert("Microphone permission required: " + err.message);
+        }
+      } else {
+        if (verifySeconds < 3) {
+          if (!confirm(`You recorded only ${verifySeconds} second(s).\n\nDetectifAI Eidos requires at least 2.0 seconds of detected speech (typically 3-4s of audio) to verify biometrics.\n\nTip: Repeat the 3 words twice or speak more slowly.\n\nDo you still want to stop and submit?`)) {
+            return;
+          }
+        }
+        isVerifyRecording = false;
+        clearInterval(verifyTimerInterval);
+        stopVerifySpeechRec();
+        btnVerifyRecord.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'animate-pulse');
+        btnVerifyRecord.classList.add('bg-rose-600', 'hover:bg-rose-500');
+
+        verifyWavBlob = stopAudioCapture();
+        vRecTimer.innerText = `${verifySeconds}s 16kHz WAV`;
+        vRecStatus.innerText = verifySeconds >= 3 ? "✓ Recorded! Ready to verify." : `Recorded ${verifySeconds}s (Short audio)`;
+
+        const url = URL.createObjectURL(verifyWavBlob);
+        const player = document.getElementById('vAudioPlayer');
+        player.src = url;
+
+        checkVerifyReady();
+      }
+    });
+
+    function checkVerifyReady() {
+      if (verifyWavBlob && currentSessionToken) {
+        btnRunVerification.disabled = false;
+      } else {
+        btnRunVerification.disabled = true;
+      }
+    }
+
+    // 12. Run Dual-Engine Verification
+    btnRunVerification.addEventListener('click', async () => {
+      if (!verifyWavBlob || !currentSessionToken || !authToken) return;
+
+      const banner = document.getElementById('vLoadingBanner');
+      const results = document.getElementById('vResultsContainer');
+      banner.classList.remove('hidden');
+      results.classList.add('hidden');
+
+      const formData = new FormData();
+      formData.append('session_token', currentSessionToken);
+      formData.append('file', verifyWavBlob, 'checkpoint_phrase.wav');
+      if (liveVerifyTranscript && liveVerifyTranscript.trim()) {
+        formData.append('client_transcript', liveVerifyTranscript.trim());
+      }
+
+      try {
+        const res = await fetch('/api/v1/verification/submit', {
+          method: 'POST',
+          headers: {'Authorization': `Bearer ${authToken}`},
+          body: formData
+        });
+
+        banner.classList.add('hidden');
+        results.classList.remove('hidden');
+
+        if (res.ok) {
+          const json = await res.json();
+          renderVerificationResults(json.data);
+        } else {
+          const err = await res.json();
+          alert("Verification Notice:\n\n" + (err.detail || err.message || JSON.stringify(err)));
+        }
+      } catch (err) {
+        banner.classList.add('hidden');
+        alert("Network or Server error: " + err.message);
+      }
+    });
+
+    // 13. Render Verification Results
+    function renderVerificationResults(data) {
+      document.getElementById('vRawJson').innerText = JSON.stringify(data, null, 2);
+
+      const status = data.overall_status || "UNKNOWN";
+      const risk = data.risk_assessment || {};
+
+      let score = risk.risk_score;
+      let action = risk.recommended_action;
+
+      if (score === undefined) {
+        if (status === "PASSED") {
+          score = 8;
+          action = "ALLOW";
+        } else if (status === "SPEAKER_MISMATCH") {
+          score = 55;
+          action = "INVESTIGATE";
+        } else if (status === "SUSPICIOUS_SYNTHETIC") {
+          score = 85;
+          action = "FREEZE_SHIFT";
+        } else if (status === "REPLAY_DETECTED") {
+          score = 95;
+          action = "FREEZE_SHIFT";
+        } else if (status === "CHALLENGE_FAILED") {
+          score = 45;
+          action = "RETRY_CHALLENGE";
+        } else {
+          score = 50;
+          action = "STEP_UP_SELFIE";
+        }
+      }
+
+      document.getElementById('vRiskScore').innerHTML = `${score}<span class="text-xs text-slate-500">/100</span>`;
+      document.getElementById('vActionText').innerText = action;
+
+      const topCard = document.getElementById('vTopVerdictCard');
+      const vIcon = document.getElementById('vVerdictIcon');
+      const vContainer = document.getElementById('vVerdictIconContainer');
+      const actContainer = document.getElementById('vActionContainer');
+
+      // Checkpoint Verdict - Must ONLY pass if status is explicitly PASSED and action is ALLOW
+      if (status === "PASSED" && action === "ALLOW") {
+        topCard.className = "p-6 rounded-2xl bg-emerald-50/80 border border-emerald-300 pulse-glow-success shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'check-circle-2');
+        document.getElementById('vVerdictTitle').innerText = "CHECKPOINT PASSED";
+        document.getElementById('vVerdictTitle').className = "text-3xl font-extrabold tracking-tight text-emerald-800";
+        document.getElementById('vVerdictDesc').innerText = "Live voice matches enrolled voiceprint and dynamic challenge was spoken accurately. Shift approved.";
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-emerald-300 bg-emerald-100/90 text-emerald-800 font-bold";
+      } else if (status === "SPEAKER_MISMATCH") {
+        topCard.className = "p-6 rounded-2xl bg-rose-50/80 border border-rose-300 pulse-glow-danger shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'shield-x');
+        document.getElementById('vVerdictTitle').innerText = "PROXY REJECTED";
+        document.getElementById('vVerdictTitle').className = "text-3xl font-extrabold tracking-tight text-rose-800";
+        document.getElementById('vVerdictDesc').innerText = "Security Alert! Voice similarity is below strict threshold (≥0.68). The speaker does not match the enrolled partner.";
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-rose-300 bg-rose-100/90 text-rose-800 font-bold";
+      } else if (status === "CHALLENGE_FAILED") {
+        topCard.className = "p-6 rounded-2xl bg-amber-50/80 border border-amber-300 shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'alert-circle');
+        const spkCheck = (data.speaker_verification && data.speaker_verification.provider_score >= 0.68);
+        if (spkCheck) {
+          document.getElementById('vVerdictTitle').innerText = "CHALLENGE MISMATCH (SPEAKER VERIFIED)";
+          document.getElementById('vVerdictDesc').innerText = "Speaker voice biometrics match the enrolled partner, but the spoken phrase did not match the 6-word dynamic challenge. Please re-read the phrase.";
+        } else {
+          document.getElementById('vVerdictTitle').innerText = "CHALLENGE MISMATCH";
+          document.getElementById('vVerdictDesc').innerText = "The spoken phrase did not match the required dynamic challenge phrase. Please read the exact 6 words displayed.";
+        }
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-amber-300 bg-amber-100/90 text-amber-800 font-bold";
+      } else if (status === "SUSPICIOUS_SYNTHETIC") {
+        topCard.className = "p-6 rounded-2xl bg-rose-50/80 border border-rose-300 pulse-glow-danger shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'bot');
+        document.getElementById('vVerdictTitle').innerText = "SYNTHETIC AI VOICE DETECTED";
+        document.getElementById('vVerdictTitle').className = "text-3xl font-extrabold tracking-tight text-rose-800";
+        document.getElementById('vVerdictDesc').innerText = "Aletheia flagged synthetic audio characteristics. AI voice clone detected.";
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-rose-300 bg-rose-100/90 text-rose-800 font-bold";
+      } else if (status === "REPLAY_DETECTED") {
+        topCard.className = "p-6 rounded-2xl bg-rose-50/80 border border-rose-300 pulse-glow-danger shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'copy');
+        document.getElementById('vVerdictTitle').innerText = "REPLAY ATTACK BLOCKED";
+        document.getElementById('vVerdictTitle').className = "text-3xl font-extrabold tracking-tight text-rose-800";
+        document.getElementById('vVerdictDesc').innerText = "Pre-recorded audio hash previously observed. Replay attack blocked.";
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-rose-300 bg-rose-100/90 text-rose-800 font-bold";
+      } else {
+        topCard.className = "p-6 rounded-2xl bg-rose-50/80 border border-rose-300 shadow-sm";
+        vContainer.className = "w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center";
+        vIcon.setAttribute('data-lucide', 'alert-triangle');
+        document.getElementById('vVerdictTitle').innerText = status;
+        document.getElementById('vVerdictTitle').className = "text-3xl font-extrabold tracking-tight text-rose-800";
+        document.getElementById('vVerdictDesc').innerText = "Verification could not be approved. Review individual engine signals below.";
+        actContainer.className = "text-center px-5 py-2 rounded-xl border border-rose-300 bg-rose-100/90 text-rose-800 font-bold";
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      // STT Card
+      const stt = data.transcription || {};
+      const spokenRaw = stt.transcribed_text || "";
+      const isSttMatch = Boolean(stt.is_match);
+      document.getElementById('vTranscribed').innerText = spokenRaw ? `"${spokenRaw}"` : `(No speech detected or unrecognized)`;
+      document.getElementById('vConfidence').innerText = `${Math.round((stt.match_confidence || 0.0) * 100)}%`;
+      const bStt = document.getElementById('vBadgeStt');
+      bStt.innerText = isSttMatch ? "MATCH" : "MISMATCH";
+      bStt.className = isSttMatch ? "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" : "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800 border border-rose-200";
+
+      // Eidos
+      const spk = data.speaker_verification || {};
+      const eScore = (spk.provider_score !== undefined && spk.provider_score !== null) ? spk.provider_score : 0.0;
+      document.getElementById('vEidosScore').innerText = eScore.toFixed(2);
+      document.getElementById('vEidosProgress').style.width = `${Math.min(100, Math.round(eScore * 100))}%`;
+      document.getElementById('vSpeakerId').innerText = spk.provider_speaker_id || "spk_enrolled";
+      const bEidos = document.getElementById('vBadgeEidos');
+      const isSpkMatch = (spk.provider_verdict || "").toUpperCase() === "MATCH" && eScore >= 0.68;
+      bEidos.innerText = isSpkMatch ? "MATCH (≥0.68)" : "MISMATCH (<0.68)";
+      bEidos.className = isSpkMatch ? "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" : "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800 border border-rose-200";
+
+      // Aletheia
+      const dfk = data.deepfake_detection || {};
+      const synScore = dfk.synthetic_score !== undefined ? dfk.synthetic_score : 0.02;
+      document.getElementById('vSyntheticScore').innerText = synScore.toFixed(2);
+      document.getElementById('vAletheiaProgress').style.width = `${Math.round(synScore * 100)}%`;
+      const bAletheia = document.getElementById('vBadgeAletheia');
+      if (dfk.provider_verdict === "REAL" || synScore < 0.5) {
+        bAletheia.innerText = "HUMAN";
+        bAletheia.className = "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+        document.getElementById('vVoiceAuth').innerText = "Genuine Human";
+        document.getElementById('vVoiceAuth').className = "font-mono font-bold text-emerald-700";
+      } else {
+        bAletheia.innerText = "SYNTHETIC";
+        bAletheia.className = "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800 border border-rose-200";
+        document.getElementById('vVoiceAuth').innerText = "AI Synthetic Clone";
+        document.getElementById('vVoiceAuth').className = "font-mono font-bold text-rose-700";
+      }
+
+      // Replay
+      const liveness = data.liveness || {};
+      const sha = liveness.sha256_hash || "hash_a1f9...";
+      document.getElementById('vHash').innerText = `${sha.substring(0, 16)}...`;
+      document.getElementById('vDuration').innerText = `${(data.audio_duration_seconds || 5.2).toFixed(1)}s`;
+      const bReplay = document.getElementById('vBadgeReplay');
+      bReplay.innerText = liveness.duplicate_detected ? "REPLAY" : "UNIQUE";
+      bReplay.className = liveness.duplicate_detected ? "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800 border border-rose-200" : "text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+
+      // Rules
+      const rulesDiv = document.getElementById('vTriggeredRules');
+      rulesDiv.innerHTML = '';
+      const triggered = risk.rule_triggers || [];
+      if (triggered.length === 0) {
+        rulesDiv.innerHTML = '<span class="text-slate-500 italic">No fraud rules triggered. Clean shift verification.</span>';
+      } else {
+        triggered.forEach(r => {
+          const badge = document.createElement('span');
+          badge.className = "px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-700 font-mono text-[11px] rounded-lg font-semibold";
+          badge.innerText = `${r} (Flagged)`;
+          rulesDiv.appendChild(badge);
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    // Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      updateEnrollmentPrompt();
+      loginAsAdmin();
+    });
+  </script>
+</body>
+</html>
